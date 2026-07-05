@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Valentina Rodríguez - Control de Citas</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Great+Vibes&family=Montserrat:wght@300;400;500;600;700&display=swap');
+
+        :root {
+            --primary-color: #cca47c; /* Oro suave / Champagne premium */
+            --primary-hover: #b58f67;
+            --admin-color: #4a5568;   /* Gris pizarra elegante */
+            --admin-hover: #2d3748;
+            --danger-color: #e53e3e;
+            --danger-hover: #c53030;
+            --success-color: #38a169;
+            --bg-color: #faf8f5;      /* Fondo lino / Marfil suave */
+            --card-color: #ffffff;
+            --text-color: #2d3748;
+            --text-muted: #718096;
+            --border-color: #edf2f7;
+            --radius: 12px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            padding: 20px 15px;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        
+        /* Encabezado Premium */
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 50px 0 20px 0;
+        }
+
+        .brand-name {
+            color: #1a202c;
+            font-family: 'Amarillo', 'Great Vibes', cursive;
+            font-size: clamp(3rem, 10vw, 5.5rem);
+            font-weight: 400;
+            line-height: 1.5;
+            padding: 15px 0;
+            margin-bottom: 5px;
+            background: linear-gradient(135deg, #2d3748 0%, #b58f67 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: inline-block;
+        }
+
+        .brand-subtitle {
+            color: var(--primary-hover);
+            font-size: clamp(0.85rem, 2.5vw, 1.1rem);
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 6px;
+            margin-top: 5px;
+            margin-bottom: 20px;
+        }
+
+        .page-title {
+            color: var(--text-muted);
+            font-size: clamp(1.1rem, 4vw, 1.5rem);
+            font-weight: 300;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            display: inline-block;
+            border-bottom: 1px solid #e2e8f0;
+            padding-bottom: 8px;
+        }
+
+        /* Paneles y Contenedores */
+        .panel {
+            display: none;
+        }
+
+        .panel.active {
+            display: block;
+            animation: slideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .section-card {
+            background-color: var(--card-color);
+            padding: 30px;
+            border-radius: var(--radius);
+            margin-bottom: 25px;
+            box-shadow: 0 4px 20px rgba(181, 143, 103, 0.05), 0 1px 3px rgba(0, 0, 0, 0.02);
+            border: 1px solid var(--border-color);
+        }
+        
+        h2 {
+            color: #1a202c;
+            padding-bottom: 12px;
+            margin-bottom: 25px;
+            font-size: 1.3rem;
+            font-weight: 600;
+            border-bottom: 1px solid var(--border-color);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        h3 {
+            font-size: 1rem;
+            margin-bottom: 15px;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-color);
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 14px;
+            margin-bottom: 20px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 15px;
+            font-family: inherit;
+            background-color: #fcfdfd;
+            transition: all 0.2s ease;
+            color: var(--text-color);
+        }
+        
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            background-color: #fff;
+            box-shadow: 0 0 0 4px rgba(204, 164, 124, 0.12);
+        }
+        
+        .btn {
+            color: white;
+            padding: 14px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 600;
+            font-family: inherit;
+            transition: all 0.2s ease;
+            display: inline-block;
+            text-align: center;
+            width: 100%;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-primary { background-color: #1a202c; }
+        .btn-primary:hover { background-color: #2d3748; }
+        .btn-admin { background-color: var(--primary-color); }
+        .btn-admin:hover { background-color: var(--primary-hover); }
+        .btn-secondary { background-color: #718096; margin-bottom: 20px; }
+        .btn-secondary:hover { background-color: #4a5568; }
+        
+        .btn-action {
+            padding: 6px 14px;
+            font-size: 12px;
+            width: auto;
+            margin-right: 5px;
+            margin-bottom: 5px;
+            border-radius: 6px;
+        }
+        .btn-success { background-color: var(--success-color); }
+        .btn-danger { background-color: var(--danger-color); }
+        .btn-danger:hover { background-color: var(--danger-hover); }
+        .btn:active { transform: scale(0.98); }
+
+        /* Estilos del Calendario */
+        .calendar-container {
+            max-width: 400px;
+            margin: 0 auto 25px auto;
+            border-radius: var(--radius);
+            overflow: hidden;
+            background: #fff;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.03);
+            border: 1px solid var(--border-color);
+        }
+
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: #1a202c;
+            color: #fff;
+            padding: 16px;
+        }
+
+        .calendar-header button {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.2s;
+        }
+
+        .calendar-header button:hover { background-color: rgba(255,255,255,0.1); }
+        .calendar-header h4 { font-size: 15px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; }
+
+        .calendar-weekdays {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            text-align: center;
+            font-weight: 600;
+            background: #fafafa;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-muted);
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .calendar-days {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            padding: 8px;
+            gap: 6px;
+            background-color: #fff;
+        }
+
+        .calendar-days .day {
+            text-align: center;
+            padding: 10px 0;
+            font-size: 14px;
+            font-weight: 500;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            background: #fff;
+            color: var(--text-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .calendar-days .day:hover:not(.disabled) { background-color: #f7fafc; color: var(--primary-hover); }
+        .calendar-days .day.disabled { color: #cbd5e0; cursor: not-allowed; background-color: #fff; opacity: 0.4; }
+        .calendar-days .day.selected { background-color: var(--primary-color) !important; color: white !important; font-weight: 600; box-shadow: 0 4px 10px rgba(204, 164, 124, 0.4); }
+        .calendar-days .day.today { box-shadow: inset 0 0 0 2px #1a202c; }
+
+        /* Bloques de Horas Modernos */
+        .slots-container {
+            display: none;
+            margin-top: 25px;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .slots-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+            gap: 12px;
+            margin-top: 15px;
+        }
+
+        .slot-btn {
+            padding: 12px;
+            font-size: 13px;
+            font-weight: 600;
+            border: 1px solid transparent;
+            border-radius: 8px;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.2s ease;
+        }
+
+        .slot-btn.disponible { background-color: #f0fff4; color: #276749; border-color: #c6f6d5; }
+        .slot-btn.disponible:hover { background-color: var(--primary-color); color: white; border-color: var(--primary-color); box-shadow: 0 4px 12px rgba(204, 164, 124, 0.2); }
+        .slot-btn.disponible.selected { background-color: #1a202c; color: white; border-color: #1a202c; box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+        .slot-btn.ocupado { background-color: #fff5f5; color: #9b2c2c; border-color: #fed7d7; cursor: not-allowed; opacity: 0.7; }
+
+        /* Formulario dinámico de Registro */
+        .form-registro-cita {
+            display: none;
+            margin-top: 30px;
+            padding-top: 25px;
+            border-top: 1px dashed var(--border-color);
+            animation: fadeIn 0.4s ease;
+        }
+
+        .display-seleccion {
+            background-color: #f7fafc;
+            padding: 14px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            font-size: 14px;
+            border-left: 4px solid var(--primary-color);
+            color: var(--text-color);
+        }
+
+        /* Dashboard Admin */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: var(--card-color);
+            padding: 20px;
+            border-radius: var(--radius);
+            text-align: center;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.01);
+        }
+
+        .stat-card h3 { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; }
+        .stat-card p { font-size: 28px; font-weight: 700; color: #1a202c; margin-top: 5px; }
+
+        /* Filtros */
+        .filters-container {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .filters-container select, .filters-container input { width: auto; flex: 1; margin-bottom: 0; padding: 10px; font-size: 14px; }
+        
+        /* Tablas */
+        .table-responsive {
+            overflow-x: auto;
+            background-color: var(--card-color);
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+        }
+        
+        table { width: 100%; border-collapse: collapse; font-size: 14px; }
+        th, td { padding: 14px; text-align: left; border-bottom: 1px solid var(--border-color); }
+        th { background-color: #f7fafc; color: var(--text-color); font-weight: 600; text-transform: uppercase; font-size: 11px; letter-spacing: 0.5px; }
+        tr:hover { background-color: #fcfcfc; }
+        
+        .badge { display: inline-block; padding: 4px 10px; font-size: 11px; font-weight: 600; border-radius: 20px; text-transform: uppercase; letter-spacing: 0.5px; }
+        .badge-pendiente { background-color: #feebc8; color: #c05621; }
+        .badge-completada { background-color: #c6f6d5; color: #22543d; }
+        .mensaje-vacio { text-align: center; padding: 35px; color: var(--text-muted); font-style: italic; }
+
+        /* Modal Login Admin */
+        .modal-login {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-color: rgba(0,0,0,0.4);
+            justify-content: center; align-items: center;
+            z-index: 1000;
+        }
+        .modal-content {
+            background-color: #fff;
+            padding: 30px;
+            border-radius: var(--radius);
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+
+        /* Footer y Acceso */
+        footer { margin-top: 80px; text-align: center; padding: 20px; }
+        .btn-admin-discreto { background: none; border: 1px solid #e2e8f0; color: #a0aec0; padding: 6px 14px; font-size: 11px; border-radius: 6px; cursor: pointer; width: auto; display: inline-block; transition: all 0.2s ease; }
+        .btn-admin-discreto:hover { background-color: #edf2f7; color: var(--text-color); }
+        
+        @media screen and (max-width: 768px) {
+            body { padding: 10px 5px; }
+            .section-card { padding: 20px; }
+            table { min-width: 750px; }
+            th, td { padding: 10px; }
+            .calendar-container { max-width: 100%; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1 class="brand-name">Valentina Rodríguez</h1>
+            <p class="brand-subtitle">Estilista</p>
+            <h2 class="page-title">Control de Citas</h2>
+        </header>
+
+        <!-- ================= PANEL CLIENTE ================= -->
+        <main id="panel-cliente" class="panel active">
+            <div class="section-card">
+                <h2>Reserva tu Turno</h2>
+                
+                <h3>Paso 1: Selecciona el día de tu preferencia</h3>
+                <div class="calendar-container">
+                    <div class="calendar-header">
+                        <button id="btn-prev-month">&lt;</button>
+                        <h4 id="calendar-month-year"></h4>
+                        <button id="btn-next-month">&gt;</button>
+                    </div>
+                    <div class="calendar-weekdays">
+                        <div>Dom</div><div>Lun</div><div>Mar</div><div>Mié</div><div>Jue</div><div>Vie</div><div>Sáb</div>
+                    </div>
+                    <div id="calendar-days" class="calendar-days"></div>
+                </div>
+
+                <div id="section-slots" class="slots-container">
+                    <h3>Paso 2: Selecciona una hora disponible</h3>
+                    <div id="slots-grid" class="slots-grid"></div>
+                </div>
+
+                <div id="section-registro" class="form-registro-cita">
+                    <h3>Paso 3: Completa tus datos de contacto</h3>
+                    <div id="display-seleccion" class="display-seleccion"></div>
+
+                    <form id="citaForm">
+                        <input type="hidden" id="fecha" required>
+                        <input type="hidden" id="hora" required>
+
+                        <label for="nombre">Nombre Completo:</label>
+                        <input type="text" id="nombre" required placeholder="Ej: María García">
+                        
+                        <label for="telefono">Teléfono Móvil:</label>
+                        <input type="tel" id="telefono" required placeholder="Ej: 0414-1234567">
+                        
+                        <label for="servicio">Servicio Requerido:</label>
+                        <select id="servicio" required></select>
+                        
+                        <label for="notas">Indicaciones o Notas Especiales:</label>
+                        <textarea id="notas" rows="3" placeholder="Ej: Alergias, preferencias..."></textarea>
+                        
+                        <button type="submit" class="btn btn-primary">Confirmar y Agendar Cita</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="section-card">
+                <h2>Consultar Mis Citas</h2>
+                <div style="display: flex; gap: 10px; margin-bottom: 15px;">
+                    <input type="tel" id="busquedaClienteTlf" placeholder="Ingresa tu teléfono registrado" style="margin-bottom:0;">
+                    <button id="btnBuscarCliente" class="btn btn-primary" style="width:auto; white-space:nowrap;">Buscar</button>
+                </div>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Servicio</th>
+                                <th>Fecha</th>
+                                <th>Hora</th>
+                                <th>Estado</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tablaMisCitas">
+                            <tr>
+                                <td colspan="4" class="mensaje-vacio">Introduce tu número para ver tu historial de citas.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+
+        <!-- ================= PANEL ADMINISTRADOR ================= -->
+        <section id="panel-admin" class="panel panel-admin">
+            <button class="btn btn-secondary" id="btnLogoutAdmin">✕ Salir del Administrador</button>
+            
+            <div class="dashboard-grid">
+                <div class="stat-card">
+                    <h3>Total Citas</h3>
+                    <p id="stat-total">0</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Para Hoy</h3>
+                    <p id="stat-hoy">0</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Pendientes</h3>
+                    <p id="stat-pendientes">0</p>
+                </div>
+            </div>
+
+            <div class="section-card">
+                <h2>Gestión de Catálogo de Servicios</h2>
+                <div style="display: flex; gap: 10px; margin-bottom: 15px;">
+                    <input type="text" id="nuevoServicioInput" placeholder="Ej: Balayage, Tratamiento Keratina..." style="margin-bottom:0;">
+                    <button id="btnAgregarServicio" class="btn btn-admin" style="width:auto; white-space:nowrap;">Añadir Servicio</button>
+                </div>
+                <div class="table-responsive">
+                    <table style="min-width: 100%;">
+                        <thead>
+                            <tr>
+                                <th>Nombre del Servicio</th>
+                                <th style="width: 200px;">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tablaGestionServicios"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="section-card">
+                <h2>Control de Agenda Global</h2>
+                
+                <div class="filters-container">
+                    <input type="text" id="filtroNombre" placeholder="Buscar por cliente...">
+                    <select id="filtroEstado">
+                        <option value="todos">Todos los estados</option>
+                        <option value="pendiente">Pendientes</option>
+                        <option value="completada">Completadas</option>
+                    </select>
+                </div>
+
+                <div class="table-responsive" style="margin-top: 15px;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Cliente</th>
+                                <th>Contacto</th>
+                                <th>Servicio</th>
+                                <th>Fecha / Hora</th>
+                                <th>Notas</th>
+                                <th>Estado</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tablaAdminCitas"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- MODAL DE AUTENTICACIÓN SUPABASE -->
+        <div id="modalLogin" class="modal-login">
+            <div class="modal-content">
+                <h2 style="font-size:1.1rem; margin-bottom:20px; text-align:center;">Acceso Administrativo</h2>
+                <label for="loginEmail">Correo Electrónico:</label>
+                <input type="email" id="loginEmail" placeholder="admin@email.com">
+                <label for="loginPassword">Contraseña:</label>
+                <input type="password" id="loginPassword" placeholder="******">
+                <div style="display:flex; gap:10px;">
+                    <button class="btn btn-primary" id="btnConfirmarLogin">Entrar</button>
+                    <button class="btn btn-secondary" style="margin-bottom:0;" id="btnCancelarLogin">Cancelar</button>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <button class="btn-admin-discreto" id="btnDiscretoAdmin">Acceso Panel</button>
+        </footer>
+    </div>
+    
+    <!-- CONEXIÓN MODULAR DE SUPABASE CDN JS -->
+    <script type="module">
+        import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+
+        // ⬇️ CONFIGURACIÓN DE SUPABASE CORREGIDA ⬇️
+        const SUPABASE_URL = "https://xsmrkfwljrcmtsztoesc.supabase.co"; // <-- Esta es la URL de la API
+        const SUPABASE_ANON_KEY = "sb_publishable_F8m4tBlh9c8_txb7BYiuMg_TGjb8S8F";
+
+        const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        // --- CONFIGURACIÓN LOCAL JORNADA ---
+        const HORAS_JORNADA = ["08:00", "09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00"];
+        const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+
+        // Estado en memoria
+        let citas = [];
+        let servicios = [];
+        let fechaActual = new Date();
+        let mesDesplegado = fechaActual.getMonth();
+        let anioDesplegado = fechaActual.getFullYear();
+        let fechaSeleccionadaStr = "";
+        let horaSeleccionadaStr = "";
+
+        // --- INICIALIZACIÓN ---
+        document.addEventListener('DOMContentLoaded', async () => {
+            await cargarServicios();
+            await cargarCitas();
+
+            renderizarCalendario();
+            
+            document.getElementById('btn-prev-month').addEventListener('click', () => cambiarMes(-1));
+            document.getElementById('btn-next-month').addEventListener('click', () => cambiarMes(1));
+            document.getElementById('btnDiscretoAdmin').addEventListener('click', () => document.getElementById('modalLogin').style.display = 'flex');
+            document.getElementById('btnCancelarLogin').addEventListener('click', () => document.getElementById('modalLogin').style.display = 'none');
+            
+            document.getElementById('btnConfirmarLogin').addEventListener('click', loginAdmin);
+            document.getElementById('btnLogoutAdmin').addEventListener('click', logoutAdmin);
+            document.getElementById('btnAgregarServicio').addEventListener('click', agregarServicio);
+            document.getElementById('filtroNombre').addEventListener('input', renderizarTablaAdmin);
+            document.getElementById('filtroEstado').addEventListener('change', renderizarTablaAdmin);
+            document.getElementById('btnBuscarCliente').addEventListener('click', consultarMisCitas);
+
+            // Escuchar el estado de autenticación real
+            supabase.auth.onAuthStateChange((event, session) => {
+                if (session) {
+                    document.getElementById('panel-cliente').classList.remove('active');
+                    document.getElementById('panel-admin').classList.add('active');
+                    actualizarMétricasYTablas();
+                    window.scrollTo(0, 0);
+                } else {
+                    document.getElementById('panel-admin').classList.remove('active');
+                    document.getElementById('panel-cliente').classList.add('active');
+                }
+            });
+
+            // Suscribirse a cambios en tiempo real si el plan lo permite o refrescar proactivamente
+            suscribirTiempoReal();
+        });
+
+        // --- CARGA DE DATOS (SUPABASE) ---
+        async function cargarServicios() {
+            const { data, error } = await supabase.from('servicios').select('*').order('nombre', { ascending: true });
+            if (!error && data) {
+                servicios = data;
+                actualizarDropdownServicios();
+                renderizarGestionServicios();
+            }
+        }
+
+        async function cargarCitas() {
+            const { data, error } = await supabase.from('citas').select('*');
+            if (!error && data) {
+                citas = data;
+                renderizarCalendario();
+                if (fechaSeleccionadaStr) desplegarSlotsHoras(fechaSeleccionadaStr);
+                actualizarMétricasYTablas();
+            }
+        }
+
+        function suscribirTiempoReal() {
+            supabase
+                .channel('cambios-globales')
+                .on('postgres_changes', { event: '*', schema: 'public', table: 'citas' }, () => { cargarCitas(); })
+                .on('postgres_changes', { event: '*', schema: 'public', table: 'servicios' }, () => { cargarServicios(); })
+                .subscribe();
+        }
+
+        // --- SISTEMA DE AUTENTICACIÓN ---
+        async function loginAdmin() {
+            const email = document.getElementById('loginEmail').value.trim();
+            const password = document.getElementById('loginPassword').value;
+            
+            const { error } = await supabase.auth.signInWithPassword({ email, password });
+            if (error) {
+                alert("❌ Credenciales inválidas. Acceso denegado.");
+            } else {
+                document.getElementById('modalLogin').style.display = 'none';
+                document.getElementById('loginEmail').value = '';
+                document.getElementById('loginPassword').value = '';
+            }
+        }
+
+        async function logoutAdmin() {
+            await supabase.auth.signOut();
+        }
+
+        // --- ASISTENTE INTERACTIVO CLIENTE ---
+        function actualizarDropdownServicios() {
+            const selectServicio = document.getElementById('servicio');
+            selectServicio.innerHTML = '<option value="">Selecciona un servicio</option>';
+            servicios.forEach(serv => {
+                const option = document.createElement('option');
+                option.value = serv.nombre;
+                option.textContent = serv.nombre;
+                selectServicio.appendChild(option);
+            });
+        }
+
+        function renderizarCalendario() {
+            const contenedorDias = document.getElementById('calendar-days');
+            const tituloMesAnio = document.getElementById('calendar-month-year');
+            contenedorDias.innerHTML = '';
+            tituloMesAnio.textContent = `${MESES[mesDesplegado]} ${anioDesplegado}`;
+
+            const primerDiaIndex = new Date(anioDesplegado, mesDesplegado, 1).getDay();
+            const totalDiasMes = new Date(anioDesplegado, mesDesplegado + 1, 0).getDate();
+            const hoy = new Date(); hoy.setHours(0,0,0,0);
+
+            for (let i = 0; i < primerDiaIndex; i++) {
+                contenedorDias.appendChild(document.createElement('div'));
+            }
+
+            for (let dia = 1; dia <= totalDiasMes; dia++) {
+                const elementoDia = document.createElement('div');
+                elementoDia.className = 'day'; elementoDia.textContent = dia;
+                const fechaIteracion = new Date(anioDesplegado, mesDesplegado, dia);
+                const mesFormateado = String(mesDesplegado + 1).padStart(2, '0');
+                const diaFormateado = String(dia).padStart(2, '0');
+                const fechaStr = `${anioDesplegado}-${mesFormateado}-${diaFormateado}`;
+
+                if (fechaIteracion < hoy) {
+                    elementoDia.classList.add('disabled');
+                } else {
+                    if (fechaIteracion.getTime() === hoy.getTime()) elementoDia.classList.add('today');
+                    if (fechaStr === fechaSeleccionadaStr) elementoDia.classList.add('selected');
+                    elementoDia.onclick = () => {
+                        document.querySelectorAll('.calendar-days .day').forEach(d => d.classList.remove('selected'));
+                        elementoDia.classList.add('selected');
+                        fechaSeleccionadaStr = fechaStr;
+                        document.getElementById('fecha').value = fechaStr;
+                        horaSeleccionadaStr = ""; document.getElementById('hora').value = "";
+                        document.getElementById('section-registro').style.display = 'none';
+                        desplegarSlotsHoras(fechaStr);
+                    };
+                }
+                contenedorDias.appendChild(elementoDia);
+            }
+        }
+
+        function cambiarMes(direccion) {
+            mesDesplegado += direccion;
+            if (mesDesplegado < 0) { mesDesplegado = 11; anioDesplegado--; }
+            else if (mesDesplegado > 11) { mesDesplegado = 0; anioDesplegado++; }
+            renderizarCalendario();
+        }
+
+        function desplegarSlotsHoras(fechaStr) {
+            const sectionSlots = document.getElementById('section-slots');
+            const gridSlots = document.getElementById('slots-grid');
+            gridSlots.innerHTML = ''; sectionSlots.style.display = 'block';
+
+            const horasOcupadas = citas.filter(c => c.fecha === fechaStr && c.estado === 'pendiente').map(c => c.hora);
+
+            HORAS_JORNADA.forEach(hora => {
+                const btnHora = document.createElement('div');
+                btnHora.className = 'slot-btn';
+                if (horasOcupadas.includes(hora)) {
+                    btnHora.classList.add('ocupado'); btnHora.textContent = `${hora} 🚫`;
+                } else {
+                    btnHora.classList.add('disponible'); btnHora.textContent = `${hora} ✓`;
+                    if (hora === horaSeleccionadaStr) btnHora.classList.add('selected');
+                    btnHora.onclick = () => {
+                        document.querySelectorAll('.slot-btn').forEach(b => b.classList.remove('selected'));
+                        btnHora.classList.add('selected');
+                        horaSeleccionadaStr = hora; document.getElementById('hora').value = hora;
+                        document.getElementById('display-seleccion').innerHTML = `📌 <b>Selección actual:</b> Día ${formatearFecha(fechaSeleccionadaStr)} a las <b>${hora} Horas</b>.`;
+                        document.getElementById('section-registro').style.display = 'block';
+                        document.getElementById('section-registro').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                    };
+                }
+                gridSlots.appendChild(btnHora);
+            });
+        }
+
+        // --- BUSCADOR DEL CLIENTE ---
+        function consultarMisCitas() {
+            const tlfRaw = document.getElementById('busquedaClienteTlf').value.trim();
+            const tbody = document.getElementById('tablaMisCitas'); tbody.innerHTML = '';
+            if(!tlfRaw) { tbody.innerHTML = '<tr><td colspan="4" class="mensaje-vacio">Introduce un número válido.</td></tr>'; return; }
+
+            const misCitas = citas.filter(c => c.telefono.replace(/\s+/g, '') === tlfRaw.replace(/\s+/g, ''));
+            if(misCitas.length === 0) { tbody.innerHTML = '<tr><td colspan="4" class="mensaje-vacio">No hay registros asociados.</td></tr>'; return; }
+
+            misCitas.sort((a,b) => new Date(`${a.fecha}T${a.hora}`) - new Date(`${b.fecha}T${b.hora}`));
+            misCitas.forEach(cita => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `<td>${cita.servicio}</td><td>${formatearFecha(cita.fecha)}</td><td>${cita.hora}</td><td><span class="badge badge-${cita.estado}">${cita.estado}</span></td>`;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // --- CRUD DE SERVICIOS (SUPABASE) ---
+        async function agregarServicio() {
+            const input = document.getElementById('nuevoServicioInput');
+            const nombre = input.value.trim();
+            if (!nombre) return;
+            if (servicios.some(s => s.nombre.toLowerCase() === nombre.toLowerCase())) { alert('⚠️ Ya existe este servicio.'); return; }
+            
+            const { error } = await supabase.from('servicios').insert([{ nombre }]);
+            if (!error) {
+                input.value = '';
+                await cargarServicios();
+            }
+        }
+
+        async function editarServicio(id, nombreActual) {
+            const nuevoNombre = prompt("Modificar nombre del servicio:", nombreActual);
+            if (!nuevoNombre || !nuevoNombre.trim()) return;
+            
+            const { error } = await supabase.from('servicios').update({ nombre: nuevoNombre.trim() }).eq('id', id);
+            if (!error) await cargarServicios();
+        }
+
+        async function eliminarServicio(id) {
+            if (confirm("¿Seguro que deseas eliminar este servicio del catálogo?")) {
+                const { error } = await supabase.from('servicios').delete().eq('id', id);
+                if (!error) await cargarServicios();
+            }
+        }
+
+        function renderizarGestionServicios() {
+            const tbody = document.getElementById('tablaGestionServicios'); tbody.innerHTML = '';
+            if (servicios.length === 0) { tbody.innerHTML = '<tr><td colspan="2" class="mensaje-vacio">Catálogo vacío.</td></tr>'; return; }
+
+            servicios.forEach((serv) => {
+                const tr = document.createElement('tr');
+                const tdNombre = document.createElement('td'); tdNombre.textContent = serv.nombre;
+                const tdAcciones = document.createElement('td');
+
+                const btnEdit = document.createElement('button'); btnEdit.className = 'btn btn-success btn-action'; btnEdit.textContent = 'Editar';
+                btnEdit.onclick = () => editarServicio(serv.id, serv.nombre);
+
+                const btnDel = document.createElement('button'); btnDel.className = 'btn btn-danger btn-action'; btnDel.textContent = '✕';
+                btnDel.onclick = () => eliminarServicio(serv.id);
+
+                tdAcciones.append(btnEdit, btnDel); tr.append(tdNombre, tdAcciones); tbody.appendChild(tr);
+            });
+        }
+
+        // --- LÓGICA DE CONTROL DEL PANEL ADMIN ---
+        function actualizarMétricasYTablas() {
+            const hoyStr = new Date().toISOString().split('T')[0];
+            document.getElementById('stat-total').textContent = citas.length;
+            document.getElementById('stat-hoy').textContent = citas.filter(c => c.fecha === hoyStr).length;
+            document.getElementById('stat-pendientes').textContent = citas.filter(c => c.estado === 'pendiente').length;
+            renderizarTablaAdmin();
+        }
+
+        async function cambiarEstadoCita(id, nuevoEstado) {
+            const { error } = await supabase.from('citas').update({ estado: nuevoEstado }).eq('id', id);
+            if (!error) await cargarCitas();
+        }
+
+        async function eliminarCita(id) {
+            if (confirm('¿Eliminar permanentemente esta cita de la base de datos?')) {
+                const { error } = await supabase.from('citas').delete().eq('id', id);
+                if (!error) await cargarCitas();
+            }
+        }
+
+        function renderizarTablaAdmin() {
+            const tbody = document.getElementById('tablaAdminCitas'); tbody.innerHTML = '';
+            const busqueda = document.getElementById('filtroNombre').value.toLowerCase().trim();
+            const estadoFiltro = document.getElementById('filtroEstado').value;
+
+            let filtradas = citas.filter(c => c.nombre.toLowerCase().includes(busqueda) && (estadoFiltro === 'todos' || c.estado === estadoFiltro));
+            if (filtradas.length === 0) { tbody.innerHTML = '<tr><td colspan="7" class="mensaje-vacio">Sin registros.</td></tr>'; return; }
+
+            filtradas.sort((a, b) => new Date(`${a.fecha}T${a.hora}`) - new Date(`${b.fecha}T${b.hora}`));
+            filtradas.forEach(cita => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${cita.nombre}</td>
+                    <td>📞 ${cita.telefono}</td>
+                    <td>${cita.servicio}</td>
+                    <td>📅 ${formatearFecha(cita.fecha)}<br>⏰ <b>${cita.hora}</b></td>
+                    <td style="max-width:150px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${cita.notas || ''}">${cita.notas || '-'}</td>
+                    <td><span class="badge badge-${cita.estado}">${cita.estado}</span></td>
+                    <td id="actions-${cita.id}"></td>
+                `;
+                tbody.appendChild(tr);
+
+                const tdActions = document.getElementById(`actions-${cita.id}`);
+                if (cita.estado === 'pendiente') {
+                    const btnComp = document.createElement('button'); btnComp.className = 'btn btn-success btn-action'; btnComp.textContent = '✓';
+                    btnComp.onclick = () => cambiarEstadoCita(cita.id, 'completada');
+                    tdActions.appendChild(btnComp);
+                }
+                const btnDel = document.createElement('button'); btnDel.className = 'btn btn-danger btn-action'; btnDel.textContent = '✕';
+                btnDel.onclick = () => eliminarCita(cita.id);
+                tdActions.appendChild(btnDel);
+            });
+        }
+
+        function formatearFecha(fechaStr) {
+            const partes = fechaStr.split('-');
+            return partes.length === 3 ? `${partes[2]}/${partes[1]}/${partes[0]}` : fechaStr;
+        }
+
+        // --- GUARDAR CITA (SUPABASE - SOLUCIÓN MEDIADA POR CÓDIGO GRATUITA) ---
+        document.getElementById('citaForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const fecha = document.getElementById('fecha').value;
+            const hora = document.getElementById('hora').value;
+
+            // Re-verificar localmente antes de enviar
+            if (citas.some(c => c.fecha === fecha && c.hora === hora && c.estado === 'pendiente')) {
+                alert('❌ Conflicto: Este turno acaba de ser reservado por alguien más.'); 
+                // --- SOLUCIÓN GRATUITA: REFRESCAR LOCALMENTE SI HAY CONFLICTO ---
+                await cargarCitas();
+                return;
+            }
+
+            const { error } = await supabase.from('citas').insert([{
+                nombre: document.getElementById('nombre').value.trim(),
+                telefono: document.getElementById('telefono').value.trim(),
+                servicio: document.getElementById('servicio').value,
+                fecha: fecha,
+                hora: hora,
+                notas: document.getElementById('notas').value.trim(),
+                estado: 'pendiente'
+            }]);
+
+            if (!error) {
+                fechaSeleccionadaStr = ""; horaSeleccionadaStr = "";
+                document.getElementById('section-slots').style.display = 'none';
+                document.getElementById('section-registro').style.display = 'none';
+                this.reset();
+                
+                // --- SOLUCIÓN GRATUITA: REFRESCAR LOCALMENTE TRAS ÉXITO ---
+                await cargarCitas();
+                alert('¡Tu cita ha sido agendada con éxito!');
+            } else {
+                // El depurador atrapa el error (ej: 42501 si no aplicaste la política RLS)
+                console.error("Detalles técnicos del error:", error);
+                alert('❌ Error al agendar la cita. Revisa la consola (F12) para detalles técnicos.');
+            }
+        });
+    </script>
+</body>
+</html>
