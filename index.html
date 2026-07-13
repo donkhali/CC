@@ -5,9 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Valentina Rodríguez - Control de Citas</title>
     
-    <!-- CONFIGURACIÓN DE ICONO E INSTALACIÓN EN MÓVILES (PWA) -->
-    <link rel="icon" type="image/png" href="https://cdn-icons-png.flaticon.com/512/3059/3059432.png">
-    <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/3059/3059432.png">
+    <!-- CONFIGURACIÓN DE ICONO LOCAL E INSTALACIÓN EN MÓVILES (PWA) -->
+    <link rel="icon" type="image/png" href="icono.png">
+    <link rel="apple-touch-icon" href="icono.png">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="VR Citas">
     <meta name="apple-mobile-web-app-status-bar-style" content="#1a202c">
@@ -587,7 +587,7 @@
     <script type="module">
         import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
-        // REGISTRO DE SERVICE WORKER PARA PERMITIR INSTALACIÓN CON ÍCONO REAL
+        // REGISTRO DEL INSTALADOR CON MANEJO DE NOTIFICACIONES CORREGIDO PARA MÓVILES
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
                 navigator.serviceWorker.register('./sw.js')
@@ -596,17 +596,15 @@
             });
         }
 
-        // ⬇️ CONFIGURACIÓN DE SUPABASE CORREGIDA ⬇️
+        // CONFIGURACIÓN DE SUPABASE
         const SUPABASE_URL = "https://xsmrkfwljrcmtsztoesc.supabase.co"; 
         const SUPABASE_ANON_KEY = "sb_publishable_F8m4tBlh9c8_txb7BYiuMg_TGjb8S8F";
 
         const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-        // --- CONFIGURACIÓN LOCAL JORNADA ---
         const HORAS_JORNADA = ["08:00", "09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00"];
         const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
 
-        // Estado en memoria
         let citas = [];
         let servicios = [];
         let fechaActual = new Date();
@@ -615,7 +613,6 @@
         let fechaSeleccionadaStr = "";
         let horaSeleccionadaStr = "";
 
-        // --- INICIALIZACIÓN ---
         document.addEventListener('DOMContentLoaded', async () => {
             await cargarServicios();
             await cargarCitas();
@@ -634,12 +631,10 @@
             document.getElementById('filtroEstado').addEventListener('change', renderizarTablaAdmin);
             document.getElementById('btnBuscarCliente').addEventListener('click', consultarMisCitas);
 
-            // Solicitar permisos de notificación de forma proactiva
             if (typeof Notification !== 'undefined' && Notification.permission !== 'granted' && Notification.permission !== 'denied') {
                 Notification.requestPermission();
             }
 
-            // Escuchar el estado de autenticación real
             supabase.auth.onAuthStateChange((event, session) => {
                 if (session) {
                     document.getElementById('panel-cliente').classList.remove('active');
@@ -652,11 +647,9 @@
                 }
             });
 
-            // Suscribirse a cambios en tiempo real
             suscribirTiempoReal();
         });
 
-        // --- CARGA DE DATOS (SUPABASE) ---
         async function cargarServicios() {
             const { data, error } = await supabase.from('servicios').select('*').order('nombre', { ascending: true });
             if (!error && data) {
@@ -684,7 +677,6 @@
                 .subscribe();
         }
 
-        // --- SISTEMA DE AUTENTICACIÓN ---
         async function loginAdmin() {
             const email = document.getElementById('loginEmail').value.trim();
             const password = document.getElementById('loginPassword').value;
@@ -703,7 +695,6 @@
             await supabase.auth.signOut();
         }
 
-        // --- ASISTENTE INTERACTIVO CLIENTE ---
         function actualizarDropdownServicios() {
             const selectServicio = document.getElementById('servicio');
             selectServicio.innerHTML = '<option value="">Selecciona un servicio</option>';
@@ -791,7 +782,6 @@
             });
         }
 
-        // --- BUSCADOR DEL CLIENTE ---
         function consultarMisCitas() {
             const tlfRaw = document.getElementById('busquedaClienteTlf').value.trim();
             const tbody = document.getElementById('tablaMisCitas'); tbody.innerHTML = '';
@@ -808,7 +798,6 @@
             });
         }
 
-        // --- CRUD DE SERVICIOS (SUPABASE) ---
         async function agregarServicio() {
             const input = document.getElementById('nuevoServicioInput');
             const nombre = input.value.trim();
@@ -856,7 +845,6 @@
             });
         }
 
-        // --- LÓGICA DE CONTROL DEL PANEL ADMIN ---
         function actualizarMétricasYTablas() {
             const hoyStr = new Date().toISOString().split('T')[0];
             document.getElementById('stat-total').textContent = citas.length;
@@ -893,7 +881,7 @@
                     <td>📞 ${cita.telefono}</td>
                     <td>${cita.servicio}</td>
                     <td>📅 ${formatearFecha(cita.fecha)}<br>⏰ <b>${cita.hora}</b></td>
-                    <td style="max-width:150px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${cita.notes || ''}">${cita.notas || '-'}</td>
+                    <td style="max-width:150px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${cita.notas || ''}">${cita.notas || '-'}</td>
                     <td><span class="badge badge-${cita.estado}">${cita.estado}</span></td>
                     <td id="actions-${cita.id}"></td>
                 `;
@@ -916,7 +904,7 @@
             return partes.length === 3 ? `${partes[2]}/${partes[1]}/${partes[0]}` : fechaStr;
         }
 
-        // --- GUARDAR CITA (SUPABASE - GRATUITA MEDIADA POR CÓDIGO) ---
+        // MANEJADOR DE ENVÍO DE FORMULARIO - NOTIFICACIONES MÓVILES FORZADAS POR SW
         document.getElementById('citaForm').addEventListener('submit', async function(e) {
             e.preventDefault();
             const fecha = document.getElementById('fecha').value;
@@ -937,7 +925,7 @@
                 servicio: servicioCliente,
                 fecha: fecha,
                 hora: hora,
-                notas: document.getElementById('notas').value.trim(),
+                notes: document.getElementById('notas').value.trim(),
                 estado: 'pendiente'
             }]);
 
@@ -949,11 +937,15 @@
                 
                 await cargarCitas();
 
-                // DISPARAR RECORDATORIO/NOTIFICACIÓN EN EL TELÉFONO
-                if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
-                    new Notification('📆 Recordatorio de Cita', {
-                        body: `${nombreCliente}, tu turno para ${servicioCliente} el día ${formatearFecha(fecha)} a las ${hora} está agendado con éxito.`,
-                        icon: 'https://cdn-icons-png.flaticon.com/512/3059/3059432.png'
+                // DISPARAR NOTIFICACIÓN INYECTADA DESDE EL SERVICE WORKER (COMPATIBLE CON MÓVILES)
+                if ('serviceWorker' in navigator && Notification.permission === 'granted') {
+                    navigator.serviceWorker.ready.then(registration => {
+                        registration.showNotification('📆 Cita Reservada', {
+                            body: `${nombreCliente}, tu turno para ${servicioCliente} el ${formatearFecha(fecha)} a las ${hora} se agendó con éxito.`,
+                            icon: 'icono.png',
+                            badge: 'icono.png',
+                            vibrate: [200, 100, 200]
+                        });
                     });
                 }
 
