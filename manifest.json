@@ -9,13 +9,13 @@
   "orientation": "portrait",
   "icons": [
     {
-      "src": "https://cdn-icons-png.flaticon.com/512/3059/3059432.png",
+      "src": "icono.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "https://cdn-icons-png.flaticon.com/512/3059/3059432.png",
+      "src": "icono.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
