@@ -12,8 +12,8 @@
     <meta name="apple-mobile-web-app-title" content="VR Citas">
     <meta name="apple-mobile-web-app-status-bar-style" content="#1a202c">
     
-    <!-- Manifiesto de Aplicación Incrustado para simular App Nativa -->
-    <link rel="manifest" href='data:application/json,{"name":"Valentina Rodríguez - Control de Citas","short_name":"VR Citas","theme_color":"#1a202c","background_color":"#faf8f5","display":"standalone","start_url":".","icons":[{"src":"https://cdn-icons-png.flaticon.com/512/3059/3059432.png","sizes":"512x512","type":"image/png"}]}'>
+    <!-- Vinculación al archivo de manifiesto externo -->
+    <link rel="manifest" href="manifest.json">
 
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Great+Vibes&family=Montserrat:wght@300;400;500;600;700&display=swap');
@@ -587,8 +587,17 @@
     <script type="module">
         import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
+        // REGISTRO DE SERVICE WORKER PARA PERMITIR INSTALACIÓN CON ÍCONO REAL
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js')
+                    .then(reg => console.log('Service Worker activo'))
+                    .catch(err => console.error('Error registrando Service Worker:', err));
+            });
+        }
+
         // ⬇️ CONFIGURACIÓN DE SUPABASE CORREGIDA ⬇️
-        const SUPABASE_URL = "https://xsmrkfwljrcmtsztoesc.supabase.co"; // <-- Esta es la URL de la API
+        const SUPABASE_URL = "https://xsmrkfwljrcmtsztoesc.supabase.co"; 
         const SUPABASE_ANON_KEY = "sb_publishable_F8m4tBlh9c8_txb7BYiuMg_TGjb8S8F";
 
         const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
@@ -643,7 +652,7 @@
                 }
             });
 
-            // Suscribirse a cambios en tiempo real si el plan lo permite o refrescar proactivamente
+            // Suscribirse a cambios en tiempo real
             suscribirTiempoReal();
         });
 
@@ -754,7 +763,6 @@
             renderizarCalendario();
         }
 
-        /* Bloques de Horas */
         function desplegarSlotsHoras(fechaStr) {
             const sectionSlots = document.getElementById('section-slots');
             const gridSlots = document.getElementById('slots-grid');
@@ -784,7 +792,7 @@
         }
 
         // --- BUSCADOR DEL CLIENTE ---
-        window.consultarMisCitas = function() {
+        function consultarMisCitas() {
             const tlfRaw = document.getElementById('busquedaClienteTlf').value.trim();
             const tbody = document.getElementById('tablaMisCitas'); tbody.innerHTML = '';
             if(!tlfRaw) { tbody.innerHTML = '<tr><td colspan="4" class="mensaje-vacio">Introduce un número válido.</td></tr>'; return; }
@@ -908,17 +916,15 @@
             return partes.length === 3 ? `${partes[2]}/${partes[1]}/${partes[0]}` : fechaStr;
         }
 
-        // --- GUARDAR CITA (SUPABASE - SOLUCIÓN MEDIADA POR CÓDIGO GRATUITA) ---
+        // --- GUARDAR CITA (SUPABASE - GRATUITA MEDIADA POR CÓDIGO) ---
         document.getElementById('citaForm').addEventListener('submit', async function(e) {
             e.preventDefault();
             const fecha = document.getElementById('fecha').value;
             const hora = document.getElementById('hora').value;
 
-            // Almacenar datos para el recordatorio antes del reset de campos
             const nombreCliente = document.getElementById('nombre').value.trim();
             const servicioCliente = document.getElementById('servicio').value;
 
-            // Re-verificar localmente antes de enviar
             if (citas.some(c => c.fecha === fecha && c.hora === hora && c.estado === 'pendiente')) {
                 alert('❌ Conflicto: Este turno acaba de ser reservado por alguien más.'); 
                 await cargarCitas();
