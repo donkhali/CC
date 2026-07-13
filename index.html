@@ -496,7 +496,7 @@
 
         <!-- ================= PANEL ADMINISTRADOR ================= -->
         <section id="panel-admin" class="panel panel-admin">
-            <button class="btn btn-secondary" id="btnLogoutAdmin">✕ Salir del Administrador</button>
+            <button class="btn btn-secondary" id="btnLogoutAdmin">✕ Salir del Administrator</button>
             
             <div class="dashboard-grid">
                 <div class="stat-card">
@@ -630,10 +630,6 @@
             document.getElementById('filtroNombre').addEventListener('input', renderizarTablaAdmin);
             document.getElementById('filtroEstado').addEventListener('change', renderizarTablaAdmin);
             document.getElementById('btnBuscarCliente').addEventListener('click', consultarMisCitas);
-
-            if (typeof Notification !== 'undefined' && Notification.permission !== 'granted' && Notification.permission !== 'denied') {
-                Notification.requestPermission();
-            }
 
             supabase.auth.onAuthStateChange((event, session) => {
                 if (session) {
@@ -770,6 +766,11 @@
                     btnHora.classList.add('disponible'); btnHora.textContent = `${hora} ✓`;
                     if (hora === horaSeleccionadaStr) btnHora.classList.add('selected');
                     btnHora.onclick = () => {
+                        // SOLUCIÓN AL ERROR 1: Solicitar permisos de notificación de forma segura tras un evento/gesto del usuario
+                        if (typeof Notification !== 'undefined' && Notification.permission === 'default') {
+                            Notification.requestPermission();
+                        }
+
                         document.querySelectorAll('.slot-btn').forEach(b => b.classList.remove('selected'));
                         btnHora.classList.add('selected');
                         horaSeleccionadaStr = hora; document.getElementById('hora').value = hora;
@@ -904,7 +905,7 @@
             return partes.length === 3 ? `${partes[2]}/${partes[1]}/${partes[0]}` : fechaStr;
         }
 
-        // --- GUARDAR CITA (SUPABASE - CORREGIDA) ---
+        // --- GUARDAR CITA (SUPABASE - CORREGIDA Y UNIFICADA) ---
         document.getElementById('citaForm').addEventListener('submit', async function(e) {
             e.preventDefault();
             const fecha = document.getElementById('fecha').value;
@@ -919,7 +920,7 @@
                 return;
             }
 
-            // CORRECCIÓN: 'notas:' en lugar de 'notes:' para coincidir con la base de datos
+            // CORRECCIÓN FINAL: 'notas:' mapeada estrictamente para evitar el error PGRST204 de la base de datos
             const { error } = await supabase.from('citas').insert([{
                 nombre: nombreCliente,
                 telefono: document.getElementById('telefono').value.trim(),
