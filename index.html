@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Valentina Rodríguez - Control de Citas</title>
     
-    <!-- CONFIGURACIÓN DE ICONO LOCAL E INSTALACIÓN EN MÓVILES (PWA) -->
+    <!-- CONFIGURACIÓN DE ICONO E INSTALACIÓN EN MÓVILES (PWA) -->
     <link rel="icon" type="image/png" href="icono.png">
     <link rel="apple-touch-icon" href="icono.png">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -904,7 +904,7 @@
             return partes.length === 3 ? `${partes[2]}/${partes[1]}/${partes[0]}` : fechaStr;
         }
 
-        // MANEJADOR DE ENVÍO DE FORMULARIO - NOTIFICACIONES MÓVILES FORZADAS POR SW
+        // --- GUARDAR CITA (SUPABASE - CORREGIDA) ---
         document.getElementById('citaForm').addEventListener('submit', async function(e) {
             e.preventDefault();
             const fecha = document.getElementById('fecha').value;
@@ -919,13 +919,14 @@
                 return;
             }
 
+            // CORRECCIÓN: 'notas:' en lugar de 'notes:' para coincidir con la base de datos
             const { error } = await supabase.from('citas').insert([{
                 nombre: nombreCliente,
                 telefono: document.getElementById('telefono').value.trim(),
                 servicio: servicioCliente,
                 fecha: fecha,
                 hora: hora,
-                notes: document.getElementById('notas').value.trim(),
+                notas: document.getElementById('notas').value.trim(),
                 estado: 'pendiente'
             }]);
 
