@@ -12,7 +12,7 @@
     <meta name="apple-mobile-web-app-title" content="VR Citas">
     <meta name="apple-mobile-web-app-status-bar-style" content="#1a202c">
     
-    <!-- Manifiesto de Aplicación Incrustado de manera autónoma -->
+    <!-- Manifiesto de Aplicación Incrustado para simular App Nativa -->
     <link rel="manifest" href='data:application/json,{"name":"Valentina Rodríguez - Control de Citas","short_name":"VR Citas","theme_color":"#1a202c","background_color":"#faf8f5","display":"standalone","start_url":".","icons":[{"src":"https://cdn-icons-png.flaticon.com/512/3059/3059432.png","sizes":"512x512","type":"image/png"}]}'>
 
     <style>
@@ -754,6 +754,7 @@
             renderizarCalendario();
         }
 
+        /* Bloques de Horas */
         function desplegarSlotsHoras(fechaStr) {
             const sectionSlots = document.getElementById('section-slots');
             const gridSlots = document.getElementById('slots-grid');
@@ -783,7 +784,7 @@
         }
 
         // --- BUSCADOR DEL CLIENTE ---
-        function consultarMisCitas() {
+        window.consultarMisCitas = function() {
             const tlfRaw = document.getElementById('busquedaClienteTlf').value.trim();
             const tbody = document.getElementById('tablaMisCitas'); tbody.innerHTML = '';
             if(!tlfRaw) { tbody.innerHTML = '<tr><td colspan="4" class="mensaje-vacio">Introduce un número válido.</td></tr>'; return; }
@@ -884,7 +885,7 @@
                     <td>📞 ${cita.telefono}</td>
                     <td>${cita.servicio}</td>
                     <td>📅 ${formatearFecha(cita.fecha)}<br>⏰ <b>${cita.hora}</b></td>
-                    <td style="max-width:150px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${cita.notas || ''}">${cita.notas || '-'}</td>
+                    <td style="max-width:150px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${cita.notes || ''}">${cita.notas || '-'}</td>
                     <td><span class="badge badge-${cita.estado}">${cita.estado}</span></td>
                     <td id="actions-${cita.id}"></td>
                 `;
@@ -913,14 +914,13 @@
             const fecha = document.getElementById('fecha').value;
             const hora = document.getElementById('hora').value;
 
-            // Almacenar datos para el recordatorio antes del reset
+            // Almacenar datos para el recordatorio antes del reset de campos
             const nombreCliente = document.getElementById('nombre').value.trim();
             const servicioCliente = document.getElementById('servicio').value;
 
             // Re-verificar localmente antes de enviar
             if (citas.some(c => c.fecha === fecha && c.hora === hora && c.estado === 'pendiente')) {
                 alert('❌ Conflicto: Este turno acaba de ser reservado por alguien más.'); 
-                // --- SOLUCIÓN GRATUITA: REFRESCAR LOCALMENTE SI HAY CONFLICTO ---
                 await cargarCitas();
                 return;
             }
@@ -941,7 +941,6 @@
                 document.getElementById('section-registro').style.display = 'none';
                 this.reset();
                 
-                // --- SOLUCIÓN GRATUITA: REFRESCAR LOCALMENTE TRAS ÉXITO ---
                 await cargarCitas();
 
                 // DISPARAR RECORDATORIO/NOTIFICACIÓN EN EL TELÉFONO
@@ -954,7 +953,6 @@
 
                 alert('¡Tu cita ha sido agendada con éxito!');
             } else {
-                // El depurador atrapa el error (ej: 42501 si no aplicaste la política RLS)
                 console.error("Detalles técnicos del error:", error);
                 alert('❌ Error al agendar la cita. Revisa la consola (F12) para detalles técnicos.');
             }
