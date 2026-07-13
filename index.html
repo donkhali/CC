@@ -4,6 +4,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Valentina Rodríguez - Control de Citas</title>
+    
+    <!-- CONFIGURACIÓN DE ICONO E INSTALACIÓN EN MÓVILES (PWA) -->
+    <link rel="icon" type="image/png" href="https://cdn-icons-png.flaticon.com/512/3059/3059432.png">
+    <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/3059/3059432.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="VR Citas">
+    <meta name="apple-mobile-web-app-status-bar-style" content="#1a202c">
+    
+    <!-- Manifiesto de Aplicación Incrustado de manera autónoma -->
+    <link rel="manifest" href='data:application/json,{"name":"Valentina Rodríguez - Control de Citas","short_name":"VR Citas","theme_color":"#1a202c","background_color":"#faf8f5","display":"standalone","start_url":".","icons":[{"src":"https://cdn-icons-png.flaticon.com/512/3059/3059432.png","sizes":"512x512","type":"image/png"}]}'>
+
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Great+Vibes&family=Montserrat:wght@300;400;500;600;700&display=swap');
 
@@ -450,7 +461,7 @@
                         <select id="servicio" required></select>
                         
                         <label for="notas">Indicaciones o Notas Especiales:</label>
-                        <textarea id="notas" rows="3" placeholder="Ej: Alergias, preferencias..."></textarea>
+                        <textarea id="notas" rows="3" placeholder="Ej: Alergias, preferences..."></textarea>
                         
                         <button type="submit" class="btn btn-primary">Confirmar y Agendar Cita</button>
                     </form>
@@ -613,6 +624,11 @@
             document.getElementById('filtroNombre').addEventListener('input', renderizarTablaAdmin);
             document.getElementById('filtroEstado').addEventListener('change', renderizarTablaAdmin);
             document.getElementById('btnBuscarCliente').addEventListener('click', consultarMisCitas);
+
+            // Solicitar permisos de notificación de forma proactiva
+            if (typeof Notification !== 'undefined' && Notification.permission !== 'granted' && Notification.permission !== 'denied') {
+                Notification.requestPermission();
+            }
 
             // Escuchar el estado de autenticación real
             supabase.auth.onAuthStateChange((event, session) => {
@@ -897,6 +913,10 @@
             const fecha = document.getElementById('fecha').value;
             const hora = document.getElementById('hora').value;
 
+            // Almacenar datos para el recordatorio antes del reset
+            const nombreCliente = document.getElementById('nombre').value.trim();
+            const servicioCliente = document.getElementById('servicio').value;
+
             // Re-verificar localmente antes de enviar
             if (citas.some(c => c.fecha === fecha && c.hora === hora && c.estado === 'pendiente')) {
                 alert('❌ Conflicto: Este turno acaba de ser reservado por alguien más.'); 
@@ -906,9 +926,9 @@
             }
 
             const { error } = await supabase.from('citas').insert([{
-                nombre: document.getElementById('nombre').value.trim(),
+                nombre: nombreCliente,
                 telefono: document.getElementById('telefono').value.trim(),
-                servicio: document.getElementById('servicio').value,
+                servicio: servicioCliente,
                 fecha: fecha,
                 hora: hora,
                 notas: document.getElementById('notas').value.trim(),
@@ -923,6 +943,15 @@
                 
                 // --- SOLUCIÓN GRATUITA: REFRESCAR LOCALMENTE TRAS ÉXITO ---
                 await cargarCitas();
+
+                // DISPARAR RECORDATORIO/NOTIFICACIÓN EN EL TELÉFONO
+                if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+                    new Notification('📆 Recordatorio de Cita', {
+                        body: `${nombreCliente}, tu turno para ${servicioCliente} el día ${formatearFecha(fecha)} a las ${hora} está agendado con éxito.`,
+                        icon: 'https://cdn-icons-png.flaticon.com/512/3059/3059432.png'
+                    });
+                }
+
                 alert('¡Tu cita ha sido agendada con éxito!');
             } else {
                 // El depurador atrapa el error (ej: 42501 si no aplicaste la política RLS)
